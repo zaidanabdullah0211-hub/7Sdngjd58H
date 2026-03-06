@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator THR Random</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #f4f4f9; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: inline-block; }
+        h1 { color: #2c3e50; }
+        #result { font-size: 3rem; font-weight: bold; margin: 20px 0; color: #27ae60; height: 70px; }
+        button { background-color: #e67e22; color: white; border: none; padding: 15px 30px; font-size: 1.2rem; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        button:hover:not(:disabled) { background-color: #d35400; }
+        .note { margin-top: 20px; font-size: 0.9rem; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧧 Cek THR Kamu!</h1>
+    <div id="result">Rp ?</div>
+    <button id="drawBtn" onclick="generateTHR()">Ambil THR</button>
+    <p class="note" id="statusMsg">Setiap orang hanya punya 1x kesempatan!</p>
+</div>
+
+<script>
+    const nominals = ["1k", "2k", "5k", "10k", "20k", "50k", "100k"];
+    const btn = document.getElementById('drawBtn');
+    const resultDiv = document.getElementById('result');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Cek apakah user sudah pernah klik sebelumnya
+    window.onload = function() {
+        if (localStorage.getItem('hasGeneratedTHR')) {
+            const savedValue = localStorage.getItem('thrValue');
+            resultDiv.innerText = "Rp " + savedValue;
+            disableButton();
+        }
+    };
+
+    function generateTHR() {
+        // Efek animasi acak sebentar
+        btn.disabled = true;
+        let counter = 0;
+        const interval = setInterval(() => {
+            resultDiv.innerText = "Rp " + nominals[Math.floor(Math.random() * nominals.length)];
+            counter++;
+            if (counter > 10) {
+                clearInterval(interval);
+                finalizeSelection();
+            }
+        }, 100);
+    }
+
+    function finalizeSelection() {
+        const finalValue = nominals[Math.floor(Math.random() * nominals.length)];
+        resultDiv.innerText = "Rp " + finalValue;
+        
+        // Simpan ke localStorage agar tidak bisa klik lagi
+        localStorage.setItem('hasGeneratedTHR', 'true');
+        localStorage.setItem('thrValue', finalValue);
+        
+        disableButton();
+    }
+
+    function disableButton() {
+        btn.disabled = true;
+        btn.innerText = "Sudah Diambil";
+        statusMsg.innerText = "Maaf, kamu sudah mengambil jatah THR-mu!";
+        statusMsg.style.color = "#c0392b";
+    }
+</script>
+
+</body>
+</html>
